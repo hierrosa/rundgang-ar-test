@@ -1,0 +1,28 @@
+AR-TEST: Stern, Herz, Blitz (MindAR)
+====================================
+
+Inhalt
+  index.html              Testseite
+  targets.mind            kompilierte Marker (fertig, nichts zu tun)
+  models/                 stern.glb, herz.glb, blitz.glb
+  markers/                Marker als PNG
+  marker_druckblatt_A4.pdf  Marker zum Ausdrucken (15 x 15 cm)
+  blender_ar_modelle.py   Blender-Skript, das die Modelle erzeugt
+
+Schnellstart
+  1. Druckblatt ausdrucken (oder Marker am Bildschirm zeigen).
+  2. Ganzen Ordner hochladen, z. B. per Drag & Drop auf
+     https://app.netlify.com/drop  (HTTPS ist Pflicht für die Kamera).
+  3. Link auf dem Handy öffnen, Kamera erlauben, Marker anschauen.
+
+Lokal testen am Rechner (mit Webcam):
+  Im Ordner:  npx serve .   → http://localhost:3000
+
+Modelle ändern
+  Skript in Blender ausführen (Scripting → Öffnen → Alt+P),
+  OUTPUT_DIR auf den models-Ordner setzen, neu hochladen.
+
+Eigene Marker
+  Bilder im MindAR-Compiler kompilieren:
+  https://hiukim.github.io/mind-ar-js-doc/tools/compile
+  Reihenfolge der Bilder = targetIndex 0, 1, 2 … in index.html.
