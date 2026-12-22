@@ -67,6 +67,7 @@
     // Farben, durch die beim Tippen gewechselt wird (Index 0–2 = Originalfarben von Stern, Herz, Blitz)
     const FARBEN = ['#ffb81f', '#eb1f47', '#268cff', '#3ddc84', '#b061ff', '#ffffff', '#ff7a1a'];
     const farbIndex = new Map();
+    const istGross = new Map();     // Marker → gerade vergrößert?
     const sichtbar = new Set();     // gerade erkannte Marker
 
     function statusAktualisieren() {
@@ -90,6 +91,14 @@
         o.material.color.set(FARBEN[i]);
         if (o.material.emissiveIntensity > 0) o.material.emissive.set(FARBEN[i]);
       });
+      // Größe umschalten: 1. Tipp doppelt so groß, nächster Tipp wieder normal
+      // (skaliert wird die äußere Hülle, damit die Herzschlag-Animation erhalten bleibt)
+      const gross = !istGross.get(target);
+      istGross.set(target, gross);
+      target.firstElementChild.setAttribute('animation__groesse', {
+        property: 'scale', to: gross ? '2 2 2' : '1 1 1', dur: 350, easing: 'easeOutBack'
+      });
+
       if (navigator.vibrate) navigator.vibrate(20);   // kurzes Feedback (nur Android)
     }
 
