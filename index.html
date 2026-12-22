@@ -17,59 +17,89 @@
 </head>
 <body>
   <div id="status">Halte die Kamera auf einen Marker</div>
-
+ 
   <!-- maxTrack: 1 = immer nur ein Marker gleichzeitig (Stationsprinzip) -->
   <a-scene
     mindar-image="imageTargetSrc: targets.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001"
     vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-
+ 
     <a-assets>
       <a-asset-item id="m-stern" src="models/stern.glb"></a-asset-item>
       <a-asset-item id="m-herz"  src="models/herz.glb"></a-asset-item>
       <a-asset-item id="m-blitz" src="models/blitz.glb"></a-asset-item>
     </a-assets>
-
+ 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
     <a-light type="ambient" intensity="0.8"></a-light>
     <a-light type="directional" intensity="1.2" position="0.5 1 1"></a-light>
-
+ 
     <!-- Positionen relativ zum Marker: 1 Einheit = Markerbreite, z = vom Marker weg -->
-
+ 
     <!-- Marker 0: Stern -->
-    <a-entity mindar-image-target="targetIndex: 0" data-name="Stern">
+    <a-entity mindar-image-target="targetIndex: 0" data-name="Stern" data-start="0">
       <a-entity position="0 0 0.25"
                 animation__float="property: position; to: 0 0 0.35; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
         <a-gltf-model src="#m-stern" scale="0.6 0.6 0.6"
                       animation__spin="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear"></a-gltf-model>
       </a-entity>
     </a-entity>
-
+ 
     <!-- Marker 1: Herz -->
-    <a-entity mindar-image-target="targetIndex: 1" data-name="Herz">
+    <a-entity mindar-image-target="targetIndex: 1" data-name="Herz" data-start="1">
       <a-entity position="0 0 0.25">
         <a-gltf-model src="#m-herz" scale="0.6 0.6 0.6"
                       animation__beat="property: scale; to: 0.7 0.7 0.7; dir: alternate; loop: true; dur: 450; easing: easeInOutQuad"></a-gltf-model>
       </a-entity>
     </a-entity>
-
+ 
     <!-- Marker 2: Blitz -->
-    <a-entity mindar-image-target="targetIndex: 2" data-name="Blitz">
+    <a-entity mindar-image-target="targetIndex: 2" data-name="Blitz" data-start="2">
       <a-entity position="0 0 0.25">
         <a-gltf-model src="#m-blitz" scale="0.6 0.6 0.6"
                       animation__wobble="property: rotation; from: 0 -25 -8; to: 0 25 8; dir: alternate; loop: true; dur: 700; easing: easeInOutSine"></a-gltf-model>
       </a-entity>
     </a-entity>
   </a-scene>
-
+ 
   <script>
     const status = document.getElementById('status');
+ 
+    // Farben, durch die beim Tippen gewechselt wird (Index 0–2 = Originalfarben von Stern, Herz, Blitz)
+    const FARBEN = ['#ffb81f', '#eb1f47', '#268cff', '#3ddc84', '#b061ff', '#ffffff', '#ff7a1a'];
+    let aktiv = null;          // gerade erkannter Marker
+    const farbIndex = new Map();
+ 
     document.querySelectorAll('[mindar-image-target]').forEach(t => {
-      t.addEventListener('targetFound', () => status.textContent = t.dataset.name + ' erkannt');
-      t.addEventListener('targetLost',  () => status.textContent = 'Halte die Kamera auf einen Marker');
+      t.addEventListener('targetFound', () => {
+        aktiv = t;
+        status.textContent = t.dataset.name + ' erkannt – tippen für neue Farbe';
+      });
+      t.addEventListener('targetLost', () => {
+        if (aktiv === t) aktiv = null;
+        status.textContent = 'Halte die Kamera auf einen Marker';
+      });
     });
+ 
+    function farbeWechseln() {
+      if (!aktiv) return;
+      const modell = aktiv.querySelector('a-gltf-model').getObject3D('mesh');
+      if (!modell) return;
+      const i = ((farbIndex.get(aktiv) ?? Number(aktiv.dataset.start)) + 1) % FARBEN.length;
+      farbIndex.set(aktiv, i);
+      modell.traverse(o => {
+        if (!o.isMesh) return;
+        o.material.color.set(FARBEN[i]);
+        if (o.material.emissiveIntensity > 0) o.material.emissive.set(FARBEN[i]);
+      });
+      if (navigator.vibrate) navigator.vibrate(20);   // kurzes Feedback (nur Android)
+    }
+ 
+    // pointerdown auf window: funktioniert auch, wenn MindAR-Overlays darüberliegen
+    window.addEventListener('pointerdown', farbeWechseln);
     document.querySelector('a-scene').addEventListener('arError', () => {
       status.textContent = 'Kamera nicht verfügbar – läuft die Seite über HTTPS?';
     });
   </script>
 </body>
 </html>
+ 
